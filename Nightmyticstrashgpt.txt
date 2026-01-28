@@ -1,0 +1,77 @@
+-- 1. TỰ ĐỘNG CHỌN TEAM (Hải tặc)
+local function AutoSelectTeam()
+    local success, err = pcall(function()
+        local Player = game:GetService("Players").LocalPlayer
+        if Player.Team == nil then
+            repeat task.wait()
+                local TeamGui = Player.PlayerGui:FindFirstChild("Main", true) or Player.PlayerGui:FindFirstChild("TeamSelect", true)
+                if TeamGui then
+                    for _, v in pairs(getconnections(TeamGui:FindFirstChild("Pirates", true).MouseButton1Click)) do
+                        v:Fire()
+                    end
+                end
+            until Player.Team ~= nil
+        end
+    end)
+end
+task.spawn(AutoSelectTeam)
+
+-- 2. CHỜ GAME LOAD HOÀN TẤT
+repeat task.wait() until game:IsLoaded() and game.Players.LocalPlayer:FindFirstChild("DataLoaded")
+repeat task.wait(1) 
+until game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+local UniverseID = game.GameId
+local PlaceId = game.PlaceId
+-- Link Banana Hub đầy đủ tính năng Farm Level, Bone, Boss, Katakuri, Auto Bay...
+local BananaURL = "https://raw.githubusercontent.com"
+
+local function SafeLoad(url)
+    local success, err = pcall(function()
+        loadstring(game:HttpGet(url))()
+    end)
+end
+
+-- 3. KIỂM TRA VÀ CHẠY SCRIPT TRONG BLOX FRUIT
+if PlaceId == 27539155 or PlaceId == 4442272183 or PlaceId == 7449423635 or UniverseID == 994732206 then
+    
+    -- TẠO NÚT BẤM MỞ MENU
+    local ScreenGui = Instance.new("ScreenGui")
+    local OpenBtn = Instance.new("TextButton")
+    local UICorner = Instance.new("UICorner")
+
+    ScreenGui.Name = "BananaPro"
+    ScreenGui.Parent = game.CoreGui
+    OpenBtn.Parent = ScreenGui
+    OpenBtn.BackgroundColor3 = Color3.fromRGB(255, 230, 0)
+    OpenBtn.Position = UDim2.new(0, 15, 0.45, 0)
+    OpenBtn.Size = UDim2.new(0, 120, 0, 40)
+    OpenBtn.Text = "BANANA FARM"
+    OpenBtn.Font = Enum.Font.GothamBold
+    OpenBtn.Draggable = true
+    UICorner.Parent = OpenBtn
+
+    -- TẢI TIỆN ÍCH & MENU CHÍNH
+    task.spawn(function() SafeLoad("https://raw.githubusercontent.com") end)
+    
+    local function StartFarm()
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "Banana Hub",
+            Text = "Đã chọn Team & Đang tải Menu Farm...",
+            Duration = 5
+        })
+        SafeLoad(BananaURL)
+    end
+
+    OpenBtn.MouseButton1Click:Connect(StartFarm)
+    task.spawn(StartFarm) -- Tự động chạy khi vào game
+
+    -- Phím tắt ẩn/hiện nút (Phím INSERT)
+    game:GetService("UserInputService").InputBegan:Connect(function(input, proc)
+        if not proc and input.KeyCode == Enum.KeyCode.Insert then
+            OpenBtn.Visible = not OpenBtn.Visible
+        end
+    end)
+else
+    warn("Script này chỉ hoạt động trong Blox Fruit!")
+end
